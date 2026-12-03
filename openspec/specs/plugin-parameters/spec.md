@@ -1,4 +1,10 @@
-## ADDED Requirements
+# Plugin Parameters Specification
+
+## Purpose
+
+Defines the parameters the HandwritingFX plugin exposes in the host Inspector, including their names, types, ranges, and defaults.
+
+## Requirements
 
 ### Requirement: Plugin exposes a multiline text parameter
 The plugin SHALL define a string parameter named `text` with string mode set to multiline. The parameter SHALL have an empty string as its default value and SHALL be visible in the host UI. The plugin SHALL read this parameter during render and use its value as the string to rasterise.
@@ -246,3 +252,18 @@ The plugin SHALL define a boolean parameter named `animate` with a default of tr
 #### Scenario: animate=false renders identically on all frames
 - **WHEN** `animate` is false
 - **THEN** the rendered output is the same on every frame regardless of playback time
+
+### Requirement: Plugin exposes a kerning parameter
+The plugin SHALL define a boolean parameter named `kerning`, labelled "Kerning", with a default of true. When true, the glyph set's pair kerning table (if any) is applied during layout; when false, glyphs are spaced uniformly using capture widths and `tracking` only.
+
+#### Scenario: Kerning parameter appears in Resolve Inspector
+- **WHEN** the HandwritingFX generator is added to a Resolve timeline and the Inspector panel is open
+- **THEN** a checkbox labelled "Kerning" is visible
+
+#### Scenario: Kerning defaults to true
+- **WHEN** a new instance of the HandwritingFX generator is created
+- **THEN** the `kerning` parameter value is true
+
+#### Scenario: Kerning has no effect on a glyph set without a table
+- **WHEN** the loaded glyph set has no `kerning` table
+- **THEN** output is identical whether `kerning` is true or false

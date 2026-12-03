@@ -68,6 +68,15 @@ GlyphSet loadGlyphSet(const std::string& path)
         result.glyphs[key] = std::move(glyph);
     }
 
+    if(j.contains("kerning") && j["kerning"].is_object()) {
+        for(auto& [left, rights] : j["kerning"].items()) {
+            if(!rights.is_object()) continue;
+            for(auto& [right, delta] : rights.items()) {
+                if(delta.is_number()) result.kerning[left][right] = delta.get<float>();
+            }
+        }
+    }
+
     for(auto& [key, unused] : result.glyphs)
         if(key.size() > 1) result.ligatureKeys.push_back(key);
 

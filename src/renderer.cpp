@@ -213,7 +213,8 @@ void renderHandwriting(const RenderContext& ctx,
                        float posX_px, float posY_px,
                        int hAnchor, int vAnchor,
                        double lineSpacing, int textAlignment,
-                       double tracking, double rotation)
+                       double tracking, int kerningEnabled,
+                       double rotation)
 {
     float rotRad = (float)rotation * (float)M_PI / 180.0f;
     float rotSin = sinf(rotRad);
@@ -232,6 +233,15 @@ void renderHandwriting(const RenderContext& ctx,
     }
     int numLines = (int)lines.size();
 
+    // Pair kerning delta (cap-height units) between two adjacent glyph keys
+    auto kernDelta = [&](const std::string& left, const std::string& right) -> float {
+        if(!kerningEnabled) return 0.0f;
+        auto li = glyphSet.kerning.find(left);
+        if(li == glyphSet.kerning.end()) return 0.0f;
+        auto ri = li->second.find(right);
+        return (ri == li->second.end()) ? 0.0f : ri->second;
+    };
+
     struct ResolvedGlyph { const Capture* capture; float width; };
     struct LineData { std::vector<ResolvedGlyph> glyphs; float lineWidth; };
     std::vector<LineData> perLine;
@@ -241,8 +251,18 @@ void renderHandwriting(const RenderContext& ctx,
     for(auto& line : lines) {
         std::vector<ResolvedGlyph> resolved;
         size_t pos = 0;
+        // Key of the previous glyph in the same word; kerning applies only between
+        // glyphs adjacent in the text, never across a space or a missing glyph.
+        std::string prevKey;
+        // Kerning shifts the next glyph, so the delta is folded into the previous
+        // glyph's advance.
+        auto pushGlyph = [&](const std::string& key, const Capture* capture) {
+            if(!prevKey.empty() && !resolved.empty()) resolved.back().width += kernDelta(prevKey, key);
+            resolved.push_back({capture, capture->width});
+            prevKey = key;
+        };
         while(pos < line.size()) {
-            if(line[pos] == ' ') { resolved.push_back({nullptr, 0.35f}); ++pos; continue; }
+            if(line[pos] == ' ') { resolved.push_back({nullptr, 0.35f}); prevKey.clear(); ++pos; continue; }
             bool found = false;
             for(auto& key : glyphSet.ligatureKeys) {
                 if(pos + key.size() <= line.size() && line.substr(pos, key.size()) == key) {
@@ -250,7 +270,7 @@ void renderHandwriting(const RenderContext& ctx,
                     if(it != glyphSet.glyphs.end() && !it->second.captures.empty()) {
                         int idx = (selIdx < (int)captureIdxVec.size()) ? captureIdxVec[selIdx] : 0;
                         idx = idx % (int)it->second.captures.size();
-                        resolved.push_back({&it->second.captures[idx], it->second.captures[idx].width});
+                        pushGlyph(key, &it->second.captures[idx]);
                         pos += key.size(); ++selIdx; found = true; break;
                     }
                 }
@@ -260,9 +280,10 @@ void renderHandwriting(const RenderContext& ctx,
                 if(it != glyphSet.glyphs.end() && !it->second.captures.empty()) {
                     int idx = (selIdx < (int)captureIdxVec.size()) ? captureIdxVec[selIdx] : 0;
                     idx = idx % (int)it->second.captures.size();
-                    resolved.push_back({&it->second.captures[idx], it->second.captures[idx].width});
+                    pushGlyph(line.substr(pos, 1), &it->second.captures[idx]);
                 } else {
                     resolved.push_back({nullptr, 0.35f});
+                    prevKey.clear();
                 }
                 ++pos; ++selIdx;
             }

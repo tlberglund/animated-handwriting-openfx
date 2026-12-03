@@ -38,4 +38,5 @@ void renderHandwriting(const RenderContext& ctx,
                        float posX_px, float posY_px,
                        int hAnchor, int vAnchor,
                        double lineSpacing, int textAlignment,
-                       double tracking, double rotation);
+                       double tracking, int kerningEnabled,
+                       double rotation);

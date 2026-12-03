@@ -1,3 +1,11 @@
+# OpenFX Build Scaffold Specification
+
+## Purpose
+
+Defines how the project builds, packages, and exposes its OpenFX plugins as an installable .ofx.bundle for hosts such as DaVinci Resolve.
+
+## Requirements
+
 ### Requirement: CMake project builds shared library
 The build system SHALL compile the plugin source into a universal (arm64 + x86_64) shared library using CMake ≥ 3.21 and a C++17 compiler.
 

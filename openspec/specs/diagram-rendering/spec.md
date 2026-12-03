@@ -1,3 +1,11 @@
+# Diagram Rendering Specification
+
+## Purpose
+
+Defines how the HandwrittenDrawingFX plugin loads a diagram stroke JSON file and renders it as an animated, hand-drawn diagram positioned, sized, and styled within the frame.
+
+## Requirements
+
 ### Requirement: Plugin loads a diagram JSON file
 The `HandwrittenDrawingFX` plugin SHALL load a diagram JSON file specified by a `diagramFile` string parameter. The JSON SHALL conform to the format `{name, aspectRatio, strokes[]}` where `strokes` is an array of stroke arrays, each stroke being an array of `{x, y, t, p}` points. If the parameter is empty or the file cannot be loaded, the plugin SHALL render a transparent frame.
 

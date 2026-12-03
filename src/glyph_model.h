@@ -22,6 +22,8 @@ struct GlyphSet {
     std::string name;
     std::map<std::string, Glyph> glyphs;
     std::vector<std::string> ligatureKeys;
+    // kerning[left][right]: spacing delta in cap-height units (format v3+)
+    std::map<std::string, std::map<std::string, float>> kerning;
     float pMax;
 };
 

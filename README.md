@@ -54,6 +54,7 @@ Restart DaVinci Resolve. Both **HandwritingFX** and **HandwrittenDrawingFX** wil
 | Line Spacing | Double | -1 – 5 | 1.0 | Multiplier on the default line height (one cap height). |
 | Text Alignment | Choice | Left / Center / Right | Left | Alignment of lines within a multi-line block. |
 | Tracking | Double | -0.5 – 2.0 | 0.0 | Extra spacing added between characters, in units of cap height. |
+| Kerning | Boolean | — | On | Apply the glyph set's pair kerning table, if it has one. Turn off for uniform spacing. |
 | Rotation | Double | -360 – 360 | 0.0 | Rotation in degrees, applied around the position anchor. |
 
 ---
@@ -83,6 +84,8 @@ Restart DaVinci Resolve. Both **HandwritingFX** and **HandwrittenDrawingFX** wil
 ## JSON Formats
 
 Both the glyph set format (used by HandwritingFX) and the diagram stroke format (used by HandwrittenDrawingFX) are documented in the [capture tool repository](https://github.com/tlberglund/animated-handwriting).
+
+Glyph sets in format v3 and later may include an optional `kerning` table, where `kerning[left][right]` is a spacing delta in cap-height units applied between adjacent glyphs. HandwritingFX applies it when the Kerning parameter is on.
 
 
 ## Notes

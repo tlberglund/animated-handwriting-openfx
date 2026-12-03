@@ -207,6 +207,11 @@ static OfxStatus pluginMain(const char*          action,
         gPropSuite->propSetDouble(props, kOfxParamPropDisplayMin, 0, -0.5);
         gPropSuite->propSetDouble(props, kOfxParamPropDisplayMax, 0,  2.0);
 
+        gParamSuite->paramDefine(paramSet, kOfxParamTypeBoolean, "kerning", &props);
+        gPropSuite->propSetString(props, kOfxPropLabel,        0, "Kerning");
+        gPropSuite->propSetString(props, kOfxParamPropHint,    0, "Apply the glyph set's pair kerning table, if it has one");
+        gPropSuite->propSetInt(props,    kOfxParamPropDefault, 0, 1);
+
         gParamSuite->paramDefine(paramSet, kOfxParamTypeDouble, "rotation", &props);
         gPropSuite->propSetString(props, kOfxPropLabel,           0, "Rotation");
         gPropSuite->propSetDouble(props, kOfxParamPropDefault,    0,    0.0);
@@ -379,6 +384,7 @@ static OfxStatus pluginMain(const char*          action,
         int textAlignment = 0;
         int animate = 1;
         double tracking = 0.0;
+        int kerning = 1;
         double rotation = 0.0;
 
         gParamSuite->paramGetValueAtTime(getParam("text"),              renderTime, &textValue);
@@ -400,6 +406,7 @@ static OfxStatus pluginMain(const char*          action,
         gParamSuite->paramGetValueAtTime(getParam("textAlignment"),     renderTime, &textAlignment);
         gParamSuite->paramGetValueAtTime(getParam("animate"),           renderTime, &animate);
         gParamSuite->paramGetValueAtTime(getParam("tracking"),          renderTime, &tracking);
+        gParamSuite->paramGetValueAtTime(getParam("kerning"),           renderTime, &kerning);
         gParamSuite->paramGetValueAtTime(getParam("rotation"),          renderTime, &rotation);
 
         OfxImageClipHandle outputClip = nullptr;
@@ -473,7 +480,7 @@ static OfxStatus pluginMain(const char*          action,
         renderHandwriting(ctx, data->glyphSet, expandEscapes(textValue ? textValue : ""), captureIdxVec,
                           draw_time_ms, outlineThickness, fillColor, outlineColor, outlineEnabled,
                           posX_px, posY_px, hAnchor, vAnchor, lineSpacing, textAlignment,
-                          tracking, rotation);
+                          tracking, kerning, rotation);
 
         gEffectSuite->clipReleaseImage(outputImage);
         return kOfxStatOK;

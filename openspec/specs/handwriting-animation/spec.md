@@ -1,3 +1,11 @@
+# Handwriting Animation Specification
+
+## Purpose
+
+Defines how the HandwritingFX plugin loads a handwriting capture set, chooses captures for each character, substitutes ligatures, and reveals strokes over time to animate handwriting.
+
+## Requirements
+
 ### Requirement: Plugin loads a JSON handwriting capture set
 The plugin SHALL load a glyph set from a JSON file containing handwriting capture data. When the `glyphSet` parameter is empty, the plugin SHALL use the capture set bundled inside the `.ofx.bundle`. When `glyphSet` contains a valid file path, the plugin SHALL load from that path. On any load failure the plugin SHALL fall back to the bundled default.
 
@@ -64,3 +72,14 @@ The plugin SHALL advance the pen position by 0.35 cap-height units when a space 
 #### Scenario: Space produces a gap between words
 - **WHEN** the `text` value contains a space between two words
 - **THEN** a visible gap appears between the rendered words in the output frame
+
+### Requirement: Plugin loads an optional pair kerning table
+When the glyph set JSON contains a top-level `kerning` object, the plugin SHALL load it as a pair kerning table where `kerning[left][right]` is a numeric spacing delta in cap-height units. Keys SHALL use the same character or ligature strings as `glyphs`. Non-numeric entries SHALL be ignored. A glyph set without a `kerning` object SHALL load and render exactly as before.
+
+#### Scenario: v3 glyph set with kerning loads its pairs
+- **WHEN** the loaded glyph set contains `"kerning": {"V": {"A": -0.14}}`
+- **THEN** the pair V→A has a kerning delta of −0.14 cap-heights
+
+#### Scenario: Glyph set without kerning loads unchanged
+- **WHEN** the loaded glyph set has no `kerning` field
+- **THEN** the glyph set loads successfully and no pair receives a kerning delta
